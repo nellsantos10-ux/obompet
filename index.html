@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gráfica Personalizada</title>
+
+<style>
+
+/* RESET */
+*{
+  box-sizing:border-box;
+}
+
+/* BODY */
+body{
+  margin:0;
+  font-family:Arial;
+  background:#121212;
+  color:#fff;
+  overflow-x:hidden; /* REMOVE SCROLL LATERAL */
+}
+
+/* HEADER */
+header{
+  background:#1c1c1c;
+  padding:15px;
+  text-align:center;
+  position:sticky;
+  top:0;
+}
+
+/* BOTÃO CARRINHO */
+.cart-btn{
+  position:absolute;
+  right:15px;
+  top:10px;
+  background:#e53935;
+  padding:8px 12px;
+  border-radius:20px;
+}
+
+.cart-count{
+  background:#fff;
+  color:#e53935;
+  border-radius:50%;
+  padding:2px 6px;
+  font-size:12px;
+}
+
+/* CARD */
+.card{
+  background:#1e1e1e;
+  border-radius:15px;
+  padding:15px;
+  margin:10px;
+}
+
+/* BOTÃO */
+.btn{
+  background:#e53935;
+  padding:12px;
+  text-align:center;
+  border-radius:10px;
+  margin-top:10px;
+}
+
+/* CARRINHO */
+.cart{
+  position:fixed;
+  bottom:0;
+  left:0;
+  width:100%;
+  height:90vh;
+  background:#181818;
+  display:none;
+  border-radius:20px 20px 0 0;
+  flex-direction:column;
+}
+
+/* SCROLL INTERNO */
+.cart-content{
+  overflow:auto;
+  padding:15px;
+  flex:1;
+}
+
+/* INPUT BONITO */
+.input-group{
+  margin-top:12px;
+}
+
+.input-group label{
+  font-size:13px;
+  color:#aaa;
+}
+
+.input-group input,
+select{
+  width:100%;
+  padding:14px;
+  border-radius:12px;
+  border:none;
+  margin-top:6px;
+  background:#2a2a2a;
+  color:#fff;
+  font-size:15px;
+  outline:none;
+}
+
+/* FOCO */
+input:focus, select:focus{
+  border:1px solid #e53935;
+}
+
+/* ITENS */
+.item{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:10px;
+}
+
+.qtd button{
+  background:#e53935;
+  border:none;
+  color:#fff;
+  padding:5px 10px;
+  border-radius:5px;
+}
+
+/* TOTAL */
+.total{
+  margin-top:10px;
+  font-weight:bold;
+}
+
+/* BOTÃO FINAL */
+.finalizar{
+  background:#e53935;
+  padding:15px;
+  text-align:center;
+  font-weight:bold;
+}
+
+/* RESPONSIVO */
+@media(min-width:600px){
+  .cart{
+    max-width:500px;
+    left:50%;
+    transform:translateX(-50%);
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>Gráfica Personalizada</h2>
+  <div class="cart-btn" onclick="toggleCart()">
+    🛒 <span id="count" class="cart-count">0</span>
+  </div>
+</header>
+
+<div class="card">
+  <div>100 Cartões</div>
+  <div>R$ 30</div>
+  <div class="btn" onclick="addCarrinho('100 Cartões',30)">Adicionar</div>
+</div>
+
+<div class="cart" id="cart">
+
+<div class="cart-content">
+
+<h3>Seu Pedido</h3>
+<div id="lista"></div>
+<div class="total" id="total"></div>
+
+<h3>Seus Dados</h3>
+
+<div class="input-group">
+<label>Nome</label>
+<input id="nome">
+</div>
+
+<div class="input-group">
+<label>CPF</label>
+<input id="cpf">
+</div>
+
+<div class="input-group">
+<label>CEP</label>
+<input id="cep" onblur="buscarCEP()">
+</div>
+
+<div class="input-group">
+<label>Rua</label>
+<input id="rua">
+</div>
+
+<div class="input-group">
+<label>Número</label>
+<input id="numero">
+</div>
+
+<div class="input-group">
+<label>Ponto de referência</label>
+<input id="referencia">
+</div>
+
+<div class="input-group">
+<label>Pagamento</label>
+<select id="pagamento" onchange="verTroco()">
+<option value="">Selecione</option>
+<option>PIX</option>
+<option>Cartão</option>
+<option>Dinheiro</option>
+</select>
+</div>
+
+<div class="input-group" id="boxTroco" style="display:none;">
+<label>Troco</label>
+<input id="troco" placeholder="Ex: 100">
+</div>
+
+</div>
+
+<div class="finalizar" onclick="finalizarPedido()">
+Finalizar no WhatsApp
+</div>
+
+</div>
+
+<script>
+let carrinho=[];
+
+function addCarrinho(nome,preco){
+let item=carrinho.find(i=>i.nome===nome);
+if(item){item.qtd++;}else{carrinho.push({nome,preco,qtd:1});}
+atualizar();
+}
+
+function atualizar(){
+let lista=document.getElementById("lista");
+let total=0,count=0;
+lista.innerHTML="";
+
+carrinho.forEach((item,i)=>{
+total+=item.preco*item.qtd;
+count+=item.qtd;
+
+lista.innerHTML+=`
+<div class="item">
+${item.nome}
+<div class="qtd">
+<button onclick="menos(${i})">-</button>
+${item.qtd}
+<button onclick="mais(${i})">+</button>
+</div>
+</div>`;
+});
+
+document.getElementById("total").innerText="Total: R$ "+total;
+document.getElementById("count").innerText=count;
+}
+
+function mais(i){carrinho[i].qtd++;atualizar();}
+function menos(i){carrinho[i].qtd--;if(carrinho[i].qtd<=0)carrinho.splice(i,1);atualizar();}
+
+function toggleCart(){
+let c=document.getElementById("cart");
+c.style.display=c.style.display==="flex"?"none":"flex";
+}
+
+function verTroco(){
+let p=document.getElementById("pagamento").value;
+document.getElementById("boxTroco").style.display=p==="Dinheiro"?"block":"none";
+}
+
+/* CEP */
+function buscarCEP(){
+let cep=document.getElementById("cep").value.replace(/\D/g,'');
+
+fetch(`https://viacep.com.br/ws/${cep}/json/`)
+.then(r=>r.json())
+.then(d=>{
+if(!d.erro){
+document.getElementById("rua").value=d.logradouro;
+}
+});
+}
+
+function finalizarPedido(){
+
+let nome=nomeInput("nome");
+let cpf=nomeInput("cpf");
+let rua=nomeInput("rua");
+let numero=nomeInput("numero");
+let ref=nomeInput("referencia");
+let cep=nomeInput("cep");
+let pag=nomeInput("pagamento");
+let troco=nomeInput("troco");
+
+if(!nome||!cpf||!rua||!numero||!pag){
+alert("Preencha tudo!");
+return;
+}
+
+let msg="🛒 *PEDIDO*%0A%0A";
+
+carrinho.forEach(i=>{
+msg+=`• ${i.nome} x${i.qtd}%0A`;
+});
+
+let total=carrinho.reduce((s,i)=>s+i.preco*i.qtd,0);
+
+msg+=`%0A💰 Total: R$ ${total}%0A%0A`;
+msg+=`👤 ${nome}%0A`;
+msg+=`📄 CPF: ${cpf}%0A`;
+msg+=`📍 ${rua}, ${numero}%0A`;
+msg+=`📌 ${ref}%0A`;
+msg+=`📦 CEP: ${cep}%0A`;
+msg+=`💳 ${pag}%0A`;
+
+if(pag==="Dinheiro"&&troco){
+msg+=`💵 Troco: ${troco}%0A`;
+}
+
+window.open(`https://wa.me/5521966388515?text=${msg}`);
+}
+
+function nomeInput(id){
+return document.getElementById(id).value;
+}
+</script>
+
+</body>
+</html>
