@@ -6,22 +6,16 @@
 <title>Gráfica Personalizada</title>
 
 <style>
+*{box-sizing:border-box;}
 
-/* RESET */
-*{
-  box-sizing:border-box;
-}
-
-/* BODY */
 body{
   margin:0;
   font-family:Arial;
   background:#121212;
   color:#fff;
-  overflow-x:hidden; /* REMOVE SCROLL LATERAL */
+  overflow-x:hidden;
 }
 
-/* HEADER */
 header{
   background:#1c1c1c;
   padding:15px;
@@ -30,7 +24,6 @@ header{
   top:0;
 }
 
-/* BOTÃO CARRINHO */
 .cart-btn{
   position:absolute;
   right:15px;
@@ -48,7 +41,6 @@ header{
   font-size:12px;
 }
 
-/* CARD */
 .card{
   background:#1e1e1e;
   border-radius:15px;
@@ -56,7 +48,6 @@ header{
   margin:10px;
 }
 
-/* BOTÃO */
 .btn{
   background:#e53935;
   padding:12px;
@@ -65,7 +56,6 @@ header{
   margin-top:10px;
 }
 
-/* CARRINHO */
 .cart{
   position:fixed;
   bottom:0;
@@ -78,14 +68,12 @@ header{
   flex-direction:column;
 }
 
-/* SCROLL INTERNO */
 .cart-content{
   overflow:auto;
   padding:15px;
   flex:1;
 }
 
-/* INPUT BONITO */
 .input-group{
   margin-top:12px;
 }
@@ -108,12 +96,10 @@ select{
   outline:none;
 }
 
-/* FOCO */
 input:focus, select:focus{
   border:1px solid #e53935;
 }
 
-/* ITENS */
 .item{
   display:flex;
   justify-content:space-between;
@@ -128,13 +114,11 @@ input:focus, select:focus{
   border-radius:5px;
 }
 
-/* TOTAL */
 .total{
   margin-top:10px;
   font-weight:bold;
 }
 
-/* BOTÃO FINAL */
 .finalizar{
   background:#e53935;
   padding:15px;
@@ -142,7 +126,6 @@ input:focus, select:focus{
   font-weight:bold;
 }
 
-/* RESPONSIVO */
 @media(min-width:600px){
   .cart{
     max-width:500px;
@@ -150,7 +133,6 @@ input:focus, select:focus{
     transform:translateX(-50%);
   }
 }
-
 </style>
 </head>
 
@@ -278,7 +260,6 @@ let p=document.getElementById("pagamento").value;
 document.getElementById("boxTroco").style.display=p==="Dinheiro"?"block":"none";
 }
 
-/* CEP */
 function buscarCEP(){
 let cep=document.getElementById("cep").value.replace(/\D/g,'');
 
@@ -307,27 +288,30 @@ alert("Preencha tudo!");
 return;
 }
 
-let msg="🛒 *PEDIDO*%0A%0A";
+let msg="🛒 *PEDIDO*\n\n";
 
 carrinho.forEach(i=>{
-msg+=`• ${i.nome} x${i.qtd}%0A`;
+msg+=`• ${i.nome} x${i.qtd}\n`;
 });
 
 let total=carrinho.reduce((s,i)=>s+i.preco*i.qtd,0);
 
-msg+=`%0A💰 Total: R$ ${total}%0A%0A`;
-msg+=`👤 ${nome}%0A`;
-msg+=`📄 CPF: ${cpf}%0A`;
-msg+=`📍 ${rua}, ${numero}%0A`;
-msg+=`📌 ${ref}%0A`;
-msg+=`📦 CEP: ${cep}%0A`;
-msg+=`💳 ${pag}%0A`;
+msg+=`\n💰 Total: R$ ${total}\n\n`;
+msg+=`👤 ${nome}\n`;
+msg+=`📄 CPF: ${cpf}\n`;
+msg+=`📍 ${rua}, ${numero}\n`;
+msg+=`📌 ${ref}\n`;
+msg+=`📦 CEP: ${cep}\n`;
+msg+=`💳 ${pag}\n`;
 
 if(pag==="Dinheiro"&&troco){
-msg+=`💵 Troco: ${troco}%0A`;
+msg+=`💵 Troco: ${troco}\n`;
 }
 
-window.open(`https://wa.me/5521966388515?text=${msg}`);
+/* CORREÇÃO AQUI */
+let url = "https://wa.me/5521966388515?text=" + encodeURIComponent(msg);
+
+window.open(url, "_blank");
 }
 
 function nomeInput(id){
